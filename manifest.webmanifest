@@ -1,0 +1,9 @@
+{
+  "name": "STRONGER Training Companion",
+  "short_name": "STRONGER",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f4f5f0",
+  "theme_color": "#263c35",
+  "icons": []
+}

@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#263c35">
+<link rel="manifest" href="manifest.webmanifest">
+<title>STRONGER | Training Companion</title>
+<style>
+:root{--ink:#20332d;--muted:#68766f;--bg:#f4f5f0;--card:#fff;--line:#e1e7df;--green:#355b4d;--pale:#e8f0e9;--gold:#c18b43;--red:#a54d45}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{background:var(--green);color:white;padding:22px 18px 18px;padding-top:calc(22px + env(safe-area-inset-top));position:sticky;top:0;z-index:4}
+header .eyebrow{font-size:11px;letter-spacing:.14em;text-transform:uppercase;opacity:.8}h1{margin:3px 0;font-size:27px;letter-spacing:.06em}header p{margin:0;color:#e0e9e3;font-size:13px}
+nav{display:flex;gap:7px;padding:10px 12px;background:#fff;position:sticky;top:103px;z-index:3;border-bottom:1px solid var(--line);overflow:auto}
+nav button{border:0;background:transparent;color:var(--muted);padding:9px 12px;border-radius:20px;white-space:nowrap;font-weight:650}
+nav button.active{background:var(--pale);color:var(--green)}
+main{max-width:760px;margin:auto;padding:16px 14px 90px}.view{display:none}.view.active{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:15px;margin-bottom:13px;box-shadow:0 2px 8px #20332d08}
+h2{font-size:19px;margin:0 0 10px}h3{font-size:15px;margin:0 0 8px}
+.small{font-size:12px;color:var(--muted)}.muted{color:var(--muted)}.row{display:flex;gap:10px;align-items:center;justify-content:space-between}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.metric{background:#f5f7f3;border-radius:12px;padding:12px}.metric strong{display:block;font-size:24px;color:var(--green)}
+button,.btn{cursor:pointer;border:0;border-radius:10px;padding:11px 13px;background:var(--green);color:#fff;font-weight:650;font-size:14px}
+button.secondary{background:var(--pale);color:var(--green)}button.ghost{background:transparent;color:var(--green);border:1px solid var(--line)}
+button.danger{background:#f8eae8;color:var(--red)}
+input,select,textarea{font:inherit;width:100%;border:1px solid #d7dfd7;border-radius:9px;padding:10px;background:#fff;color:var(--ink);min-width:0}
+label{display:block;font-size:12px;font-weight:650;color:var(--muted);margin:9px 0 4px}
+.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.exercise{border-top:1px solid var(--line);padding:12px 0}.exercise:first-of-type{border-top:0}
+.setrow{display:grid;grid-template-columns:34px 1fr 1fr 1fr 34px;gap:6px;align-items:center;margin:6px 0}
+.setrow input{padding:8px;text-align:center}.setrow span{font-size:12px;color:var(--muted);text-align:center}
+.pill{display:inline-block;border-radius:20px;background:var(--pale);color:var(--green);font-size:11px;padding:4px 8px;font-weight:700}
+.weekbar{height:8px;background:#e9eee8;border-radius:20px;overflow:hidden}.weekbar span{display:block;height:100%;background:#608775}
+.session{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-top:1px solid var(--line);align-items:center}
+.session:first-of-type{border-top:0}.session strong{display:block}
+.check{width:22px;height:22px;accent-color:var(--green)}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:12px}
+.hidden{display:none!important}.notice{background:#fbf5e9;border:1px solid #efdfc2;border-radius:12px;padding:12px;font-size:13px}
+@media(min-width:600px){main{padding-top:22px}.setrow{grid-template-columns:45px 1fr 1fr 1fr 40px}}
+</style>
+</head>
+<body>
+<header><div class="eyebrow">12-week training companion</div><h1>STRONGER</h1><p>Strength · mobility · cardiovascular fitness</p></header>
+<nav>
+<button class="active" data-tab="home">Overview</button><button data-tab="strength">Strength log</button><button data-tab="cardio">Cardio & yoga</button><button data-tab="progress">Progress</button><button data-tab="settings">Settings</button>
+</nav>
+<main>
+<section id="home" class="view active">
+ <div class="card">
+  <div class="row"><div><div class="small">PROGRAM WINDOW</div><h2>Jan 1 – Mar 21, 2027</h2></div><span class="pill" id="weekLabel">Week 1</span></div>
+  <div class="weekbar"><span id="weekProgress" style="width:0%"></span></div>
+  <p class="small" id="dateStatus"></p>
+ </div>
+ <div class="grid">
+  <div class="metric"><strong id="strengthCount">0/2</strong><span class="small">Strength this week</span></div>
+  <div class="metric"><strong id="yogaCount">0/1</strong><span class="small">Yoga this week</span></div>
+  <div class="metric"><strong id="cardioMinutes">0 min</strong><span class="small">Cardio logged</span></div>
+  <div class="metric"><strong id="workoutCount">0</strong><span class="small">Sessions logged</span></div>
+ </div>
+ <div class="card"><h2>This week's rhythm</h2><div id="weeklySchedule"></div></div>
+ <div class="card"><h2>Quick log</h2><div class="grid">
+  <button onclick="startStrength('A')">Strength A</button><button onclick="startStrength('B')">Strength B</button>
+  <button class="secondary" onclick="showTab('cardio');document.getElementById('cardioType').value='Zone 2 walk'">Log cardio</button><button class="secondary" onclick="showTab('cardio');document.getElementById('cardioType').value='Yoga'">Log yoga</button>
+ </div></div>
+ <div class="notice"><b>Training rule:</b> A missed session is not a debt. Don't double up to catch up. Use your energy, symptoms and recovery to choose the day's version.</div>
+</section>
+<section id="strength" class="view">
+ <div class="card">
+  <div class="row"><h2>Strength session</h2><span class="pill">Set-by-set</span></div>
+  <label>Workout</label><select id="workoutSelect" onchange="renderWorkout()"><option value="A">A · Lower body + trunk</option><option value="B">B · Upper body + carries</option></select>
+  <div class="formgrid"><div><label>Date</label><input id="strengthDate" type="date"></div><div><label>Energy</label><select id="strengthEnergy"><option>Medium</option><option>High</option><option>Low</option></select></div></div>
+  <div id="exerciseList"></div>
+  <div class="formgrid"><div><label>Session effort (RPE 1–10)</label><input id="strengthRpe" type="number" min="1" max="10" placeholder="e.g. 6"></div><div><label>Joint discomfort</label><select id="strengthPain"><option>None</option><option>Mild</option><option>Significant</option></select></div></div>
+  <label>Notes</label><textarea id="strengthNotes" rows="2" placeholder="Technique, energy, adjustments..."></textarea>
+  <button style="width:100%;margin-top:12px" onclick="saveStrength()">Save strength session</button>
+ </div>
+ <div class="card"><h2>Recent strength sessions</h2><div id="strengthHistory" class="small">No sessions logged yet.</div></div>
+</section>
+<section id="cardio" class="view">
+ <div class="card"><h2>Log cardio, yoga or rollerblading</h2>
+  <div class="formgrid"><div><label>Activity</label><select id="cardioType"><option>Zone 2 walk</option><option>Incline walk</option><option>Cardio intervals</option><option>Rollerblading</option><option>Yoga</option><option>Other gentle movement</option></select></div><div><label>Date</label><input id="cardioDate" type="date"></div></div>
+  <div class="formgrid"><div><label>Duration (minutes)</label><input id="cardioDuration" type="number" min="1" placeholder="30"></div><div><label>Effort (RPE 1–10)</label><input id="cardioRpe" type="number" min="1" max="10" placeholder="3–4"></div></div>
+  <div class="formgrid"><div><label>Treadmill speed (mph)</label><input id="cardioSpeed" type="number" step=".1" placeholder="Optional"></div><div><label>Incline (%)</label><input id="cardioIncline" type="number" step=".5" placeholder="Optional"></div></div>
+  <div class="formgrid"><div><label>Average HR (bpm)</label><input id="cardioHr" type="number" placeholder="Optional"></div><div><label>Oura cardio fitness / VO₂ estimate</label><input id="cardioVo2" type="number" step=".1" placeholder="Optional"></div></div>
+  <label>Notes</label><textarea id="cardioNotes" rows="2" placeholder="Route, intervals, how it felt..."></textarea>
+  <button style="width:100%;margin-top:12px" onclick="saveCardio()">Save activity</button>
+ </div>
+ <div class="card"><h2>Activity history</h2><div id="cardioHistory" class="small">No activities logged yet.</div></div>
+</section>
+<section id="progress" class="view">
+ <div class="card"><h2>Functional carry benchmark</h2><p class="small">Only test when you're feeling well. Use a safe, clear route and a spotter if needed. Never use your child as a weighted training implement. Record comfortable practice with a stable, appropriately weighted object first; the child-carry goal is a real-world outcome, not a max-effort test.</p>
+  <div class="formgrid"><div><label>Date</label><input id="carryDate" type="date"></div><div><label>Carry type</label><select id="carryType"><option>Front / in arms</option><option>Hip carry</option><option>Farmer carry (both hands)</option><option>Suitcase carry (one hand)</option></select></div></div>
+  <div class="formgrid"><div><label>Load (lb)</label><input id="carryLoad" type="number" step=".5" placeholder="Optional"></div><div><label>Distance or duration</label><input id="carryDistance" placeholder="e.g. 40 ft or 20 sec"></div></div>
+  <label>Comfort / notes</label><textarea id="carryNotes" rows="2" placeholder="Grip, posture, comfort, symptoms..."></textarea>
+  <button style="width:100%;margin-top:10px" onclick="saveCarry()">Save carry benchmark</button>
+ </div>
+ <div class="card"><h2>Cardio fitness checks</h2><p class="small">Repeat the same comfortable test under similar conditions, not as an all-out effort. Stop for chest pain, faintness, unusual breathlessness or concerning symptoms.</p>
+  <div class="formgrid"><div><label>Date</label><input id="testDate" type="date"></div><div><label>Test</label><select id="testType"><option>30-min level walk</option><option>15-min incline walk</option><option>Other</option></select></div></div>
+  <div class="formgrid"><div><label>Speed (mph)</label><input id="testSpeed" type="number" step=".1"></div><div><label>Incline (%)</label><input id="testIncline" type="number" step=".5"></div></div>
+  <div class="formgrid"><div><label>Average HR</label><input id="testHr" type="number"></div><div><label>Oura VO₂ estimate</label><input id="testVo2" type="number" step=".1"></div></div>
+  <button style="width:100%;margin-top:10px" onclick="saveTest()">Save fitness check</button>
+ </div>
+ <div class="card"><h2>Progress history</h2><div id="progressHistory" class="small">No benchmarks logged yet.</div></div>
+ <div class="card"><h2>Data portability</h2><p class="small">Your logs are stored in this browser on this device. Export regularly to keep a backup.</p><button class="secondary" onclick="exportData()">Export backup (JSON)</button> <button class="ghost" onclick="document.getElementById('importFile').click()">Import backup</button><input id="importFile" class="hidden" type="file" accept="application/json" onchange="importData(event)"></div>
+</section>
+<section id="settings" class="view">
+ <div class="card"><h2>Program guide</h2>
+ <h3>Weekly structure</h3><p class="small">Monday rest · Tuesday Strength A · Wednesday aerobic cardio · Thursday yoga · Friday Strength B · Saturday optional cardio / rollerblading · Sunday rest or gentle walk.</p>
+ <h3>Strength progression</h3><p class="small">Use double progression. Start at the low end of the rep range with about 2–3 good reps in reserve. Add reps first. When every set reaches the top of the range with sound technique and the target effort, increase load by the smallest practical amount and return to the low end. Do not increase load and sets together.</p>
+ <h3>Training phases</h3><p class="small"><b>Weeks 1–3:</b> establish comfortable working loads and technique. <b>Week 4:</b> reduce sets by roughly one-third. <b>Weeks 5–7:</b> gradually build reps/load. <b>Week 8:</b> reduced-volume recovery week. <b>Weeks 9–11:</b> build capacity without grinding reps. <b>Week 12:</b> easier training and reassessment.</p>
+ <h3>Energy-based adjustments</h3><p class="small"><b>Green:</b> planned session. <b>Yellow:</b> reduce sets to 1–2, lower load or choose 15–20 minutes easy movement. <b>Red:</b> rest or gentle mobility only if comfortable. Don't make up missed sessions. Persistent or unusual fatigue, pain or exercise intolerance warrants a check-in with your clinician.</p>
+ <h3>Starting strength templates</h3><p class="small"><b>A:</b> Barbell back squat 3×6–8 (start with bar only if appropriate; verify actual bar weight); dumbbell Romanian deadlift 3×8–10; reverse lunge 2×8/leg; calf raise 2×12–15; dead bug 2×8–10/side.</p>
+ <p class="small"><b>B:</b> Dumbbell bench press 3×8–10; one-arm dumbbell row 3×8–12/arm; dumbbell shoulder press 2×8–10 (15 lb is an estimate, adjust); biceps curl 2×10–12; farmer carry 3×20–30 sec; front-loaded hold/carry 2×15–20 sec.</p>
+ <h3>Cardio progression</h3><p class="small">Start with 20–30 minutes at conversational effort (RPE 3–4), using level or gentle incline walking. Gradually add about 5 minutes when recovery is good, building toward 30–40 minutes. Once the aerobic base feels comfortable, one cardio session can introduce gentle intervals such as 4–6 rounds of 1 minute brisk / 2 minutes easy. No need to jog. Rollerblading is optional recreational cardio and can replace a planned cardio session.</p>
+ <h3>Important equipment note</h3><p class="small">Use your free-weight barbell for squats, not the Smith machine. Verify the bar's actual weight and use safety arms/spotter arms set correctly. If you cannot safely rack or bail from the squat, use a dumbbell goblet squat until the setup is safe.</p>
+ <h3>Health note</h3><p class="small">This is a general fitness plan, not medical care. With stable Hashimoto's, train according to symptoms and recovery rather than forcing progression. Oura readiness and VO₂ estimates are trends, not diagnoses or medical-grade measurements.</p>
+ </div>
+ <div class="card"><h2>Settings & privacy</h2><p class="small">No account or cloud sync is built in. Data stays in this browser's local storage. Use Export Backup before clearing browser data or changing devices.</p><button class="danger" onclick="if(confirm('Delete all workout data from this device? Export a backup first if needed.')){localStorage.removeItem(KEY);data=blank();renderAll()}">Delete all local data</button></div>
+</section>
+<footer>Built for capability, not weight loss. Consistency over perfection.</footer>
+</main>
+<script>
+const KEY='stronger-training-2027-v1';
+const blank=()=>({strength:[],cardio:[],carry:[],tests:[]});
+let data=JSON.parse(localStorage.getItem(KEY)||'null')||blank();
+const today=()=>new Date().toISOString().slice(0,10);
+const ex={
+ A:[
+  ['Barbell back squat','3','6–8','lb','Use free barbell; start conservatively.'],
+  ['Dumbbell Romanian deadlift','3','8–10','lb','Two dumbbells; controlled hinge.'],
+  ['Dumbbell reverse lunge','2','8 / leg','lb','Record weight per hand.'],
+  ['Standing calf raise','2','12–15','lb','Hold dumbbells if appropriate.'],
+  ['Dead bug','2','8–10 / side','reps','Slow, controlled reps.']
+ ],
+ B:[
+  ['Dumbbell bench press','3','8–10','lb','Record weight per hand.'],
+  ['One-arm dumbbell row','3','8–12 / arm','lb','Record weight per hand.'],
+  ['Dumbbell shoulder press','2','8–10','lb','15 lb is an initial estimate, adjust.'],
+  ['Dumbbell biceps curl','2','10–12','lb','Record weight per hand.'],
+  ['Farmer carry','3','20–30 sec','lb','Record weight per hand and duration.'],
+  ['Front-loaded hold / carry','2','15–20 sec','lb','Hold one or two dumbbells close to chest.']
+ ]
+};
+function save(){localStorage.setItem(KEY,JSON.stringify(data));renderAll()}
+function showTab(id){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.tab===id));window.scrollTo(0,0)}
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
+function weekNum(d=today()){let a=new Date('2027-01-01T12:00:00'),b=new Date(d+'T12:00:00');return Math.max(1,Math.min(12,Math.floor((b-a)/(7*86400000))+1))}
+function inWeek(item){let w=weekNum();return weekNum(item.date)===w}
+function renderHome(){
+ let w=weekNum(),d=today(),start=new Date('2027-01-01T12:00:00'),now=new Date(d+'T12:00:00');
+ document.getElementById('weekLabel').textContent='Week '+w+' of 12';
+ document.getElementById('weekProgress').style.width=(Math.max(0,Math.min(100,((now-start)/(84*86400000))*100)))+'%';
+ document.getElementById('dateStatus').textContent=d<'2027-01-01'?'Program begins January 1.':d>'2027-03-21'?'Program window complete. Keep your records and review progress.':'Today: '+new Date(d+'T12:00:00').toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});
+ let s=data.strength.filter(inWeek),c=data.cardio.filter(inWeek);
+ document.getElementById('strengthCount').textContent=s.length+'/2';
+ document.getElementById('yogaCount').textContent=c.filter(x=>x.type==='Yoga').length+'/1';
+ document.getElementById('cardioMinutes').textContent=c.filter(x=>x.type!=='Yoga'&&x.type!=='Other gentle movement').reduce((a,x)=>a+(+x.duration||0),0)+' min';
+ document.getElementById('workoutCount').textContent=s.length+c.length;
+ let sched=[['Monday','Rest'],['Tuesday','Strength A'],['Wednesday','Aerobic cardio'],['Thursday','Yoga'],['Friday','Strength B'],['Saturday','Optional cardio / skating'],['Sunday','Rest / gentle walk']];
+ document.getElementById('weeklySchedule').innerHTML=sched.map(([day,task])=>`<div class="session"><div><strong>${day}</strong><span class="small">${task}</span></div><span class="pill">${day==='Tuesday'&&s.some(x=>x.kind==='A')||day==='Friday'&&s.some(x=>x.kind==='B')?'Logged':day==='Thursday'&&c.some(x=>x.type==='Yoga')?'Logged':'Planned'}</span></div>`).join('');
+}
+function renderWorkout(){
+ let kind=document.getElementById('workoutSelect').value;
+ document.getElementById('exerciseList').innerHTML=ex[kind].map((e,i)=>`<div class="exercise"><div class="row"><div><b>${e[0]}</b><div class="small">${e[1]} sets · ${e[2]} reps · ${e[4]}</div></div><span class="pill">${e[3]}</span></div><div class="setrow"><span>Set</span><span>Load</span><span>Reps / sec</span><span>RIR</span><span>✓</span></div>${Array.from({length:+e[1]},(_,j)=>`<div class="setrow"><span>${j+1}</span><input aria-label="Set ${j+1} load" type="number" step=".5" placeholder="lb"><input aria-label="Set ${j+1} reps" type="text" placeholder="${e[2]}"><input aria-label="Set ${j+1} reps in reserve" type="number" min="0" max="10" placeholder="2"><input class="check" type="checkbox" aria-label="Set complete"></div>`).join('')}</div>`).join('');
+}
+function startStrength(k){showTab('strength');document.getElementById('workoutSelect').value=k;document.getElementById('strengthDate').value=today();renderWorkout()}
+function saveStrength(){
+ let kind=document.getElementById('workoutSelect').value, blocks=[...document.querySelectorAll('#exerciseList .exercise')];
+ let exercises=blocks.map((b,i)=>({name:ex[kind][i][0],sets:[...b.querySelectorAll('.setrow')].slice(1).map(r=>({load:r.children[1].value,reps:r.children[2].value,rir:r.children[3].value,done:r.children[4].checked}))}));
+ let item={id:Date.now(),date:document.getElementById('strengthDate').value||today(),kind,energy:document.getElementById('strengthEnergy').value,rpe:document.getElementById('strengthRpe').value,pain:document.getElementById('strengthPain').value,notes:document.getElementById('strengthNotes').value,exercises};
+ data.strength.unshift(item);save();alert('Strength session saved.');document.getElementById('strengthNotes').value='';document.getElementById('strengthRpe').value='';
+}
+function saveCardio(){
+ let g=id=>document.getElementById(id).value;
+ if(!g('cardioDuration'))return alert('Add duration first.');
+ data.cardio.unshift({id:Date.now(),type:g('cardioType'),date:g('cardioDate')||today(),duration:g('cardioDuration'),rpe:g('cardioRpe'),speed:g('cardioSpeed'),incline:g('cardioIncline'),hr:g('cardioHr'),vo2:g('cardioVo2'),notes:g('cardioNotes')});
+ save();alert('Activity saved.');['cardioDuration','cardioRpe','cardioSpeed','cardioIncline','cardioHr','cardioVo2','cardioNotes'].forEach(x=>document.getElementById(x).value='');
+}
+function saveCarry(){let g=id=>document.getElementById(id).value;if(!g('carryDistance'))return alert('Add distance or duration.');data.carry.unshift({id:Date.now(),date:g('carryDate')||today(),type:g('carryType'),load:g('carryLoad'),distance:g('carryDistance'),notes:g('carryNotes')});save();alert('Carry benchmark saved.')}
+function saveTest(){let g=id=>document.getElementById(id).value;data.tests.unshift({id:Date.now(),date:g('testDate')||today(),type:g('testType'),speed:g('testSpeed'),incline:g('testIncline'),hr:g('testHr'),vo2:g('testVo2')});save();alert('Fitness check saved.')}
+function del(type,id){if(confirm('Delete this entry?')){data[type]=data[type].filter(x=>x.id!==id);save()}}
+function renderHistory(){
+ document.getElementById('strengthHistory').innerHTML=data.strength.slice(0,8).map(x=>`<div class="session"><div><b>${x.date} · Strength ${x.kind}</b><div class="small">${x.energy} energy · RPE ${x.rpe||'—'} · ${x.exercises.reduce((a,e)=>a+e.sets.filter(s=>s.done).length,0)} sets checked</div></div><button class="danger" onclick="del('strength',${x.id})">×</button></div>`).join('')||'No sessions logged yet.';
+ document.getElementById('cardioHistory').innerHTML=data.cardio.slice(0,12).map(x=>`<div class="session"><div><b>${x.date} · ${x.type}</b><div class="small">${x.duration} min · RPE ${x.rpe||'—'} · HR ${x.hr||'—'} · VO₂ ${x.vo2||'—'}</div></div><button class="danger" onclick="del('cardio',${x.id})">×</button></div>`).join('')||'No activities logged yet.';
+ document.getElementById('progressHistory').innerHTML=[...data.carry.map(x=>({kind:'Carry · '+x.type,date:x.date,detail:(x.load?x.load+' lb · ':'')+x.distance})),...data.tests.map(x=>({kind:'Fitness · '+x.type,date:x.date,detail:[x.speed?x.speed+' mph':'',x.incline?x.incline+'% incline':'',x.hr?'HR '+x.hr:'',x.vo2?'VO₂ '+x.vo2:''].filter(Boolean).join(' · ')}))].sort((a,b)=>b.date.localeCompare(a.date)).map(x=>`<div class="session"><div><b>${x.date} · ${x.kind}</b><div class="small">${x.detail}</div></div></div>`).join('')||'No benchmarks logged yet.';
+}
+function renderAll(){renderHome();renderHistory()}
+function exportData(){let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='stronger-training-backup.json';a.click();URL.revokeObjectURL(a.href)}
+function importData(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!x.strength||!x.cardio)throw Error();data={...blank(),...x};save();alert('Backup imported.')}catch(err){alert('Could not read that backup file.')}};r.readAsText(f)}
+['strengthDate','cardioDate','carryDate','testDate'].forEach(id=>document.getElementById(id).value=today());
+renderWorkout();renderAll();
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>
